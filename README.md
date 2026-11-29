@@ -1,6 +1,6 @@
-# Dojo Shōgi Online (将棋) · [www.dojoshogi.online](https://www.dojoshogi.online) ⚔️🏯
+# Dojo Shōgi Online (将棋) · [www.dojoshogi.online](https://dojoshogi.online) ⚔️🏯
 
-Plataforma web multijugador en tiempo real del **Shōgi (Ajedrez Tradicional Japonés)** con **Emparejamiento Rápido Online**, **Modo Historia de 5 capítulos (*Crónicas del Sengoku*)**, **Academia Interactiva de 12 lecciones**, **Ranking ELO con Google Sign-In**, **Música Zen procedimental** y **Panel de Administración**, desplegada en **[https://www.dojoshogi.online](https://www.dojoshogi.online)** y construida con una arquitectura modular en **Flask (Python)** + **PostgreSQL / SQLite**.
+Plataforma web multijugador en tiempo real del **Shōgi (Ajedrez Tradicional Japonés)** con **Emparejamiento Rápido Online**, **Modo Historia de 5 capítulos (*Crónicas del Sengoku*)**, **Academia Interactiva de 12 lecciones**, **Ranking ELO con Google Sign-In**, **Música Zen procedimental** y **Panel de Administración**, desplegada en **[https://dojoshogi.online](https://dojoshogi.online)** y construida con una arquitectura modular en **Flask (Python)** + **PostgreSQL / SQLite**.
 
 ---
 

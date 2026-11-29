@@ -3,7 +3,7 @@ Dojo Shōgi Online (将棋) — Main Flask Application Entrypoint.
 Modular architecture using Flask Blueprints (`routes/`), domain core (`core/`), and Jinja2 templates (`templates/`).
 """
 
-from flask import Flask, request
+from flask import Flask, redirect, request
 
 import database
 from core.constants import PIECE_META, STORY_CHAPTERS
@@ -27,6 +27,14 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(admin_bp)
 app.register_blueprint(lobby_bp)
 app.register_blueprint(rooms_bp)
+
+
+@app.before_request
+def redirect_www_to_bare_domain():
+    host = (request.host or "").lower()
+    if host.startswith("www.dojoshogi.online"):
+        target = request.url.replace("://www.dojoshogi.online", "://dojoshogi.online", 1)
+        return redirect(target, code=301)
 
 
 @app.after_request

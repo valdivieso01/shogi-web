@@ -272,7 +272,7 @@ def page_privacidad():
       <p class="legal-updated">Last updated: November 2026</p>
       <section class="legal-section">
         <h2>1. General Information</h2>
-        <p>At <strong>Dojo Shōgi Online (将棋)</strong> (<a href="https://www.dojoshogi.online">https://www.dojoshogi.online</a>), visitor and player privacy is paramount. This document details the types of information processed when using our platform and our compliance with <strong>Google AdSense</strong> standards.</p>
+        <p>At <strong>Dojo Shōgi Online (将棋)</strong> (<a href="https://dojoshogi.online">https://dojoshogi.online</a>), visitor and player privacy is paramount. This document details the types of information processed when using our platform and our compliance with <strong>Google AdSense</strong> standards.</p>
       </section>
       <section class="legal-section">
         <h2>2. Game Data &amp; Local Storage</h2>
@@ -300,7 +300,7 @@ def page_privacidad():
       <p class="legal-updated">Última actualización: Noviembre de 2026</p>
       <section class="legal-section">
         <h2>1. Información general</h2>
-        <p>En <strong>Dojo Shōgi Online (将棋)</strong> (<a href="https://www.dojoshogi.online">https://www.dojoshogi.online</a>), la privacidad de nuestros visitantes y jugadores es de suma importancia. Este documento describe los datos procesados y el cumplimiento con los estándares de <strong>Google AdSense</strong>.</p>
+        <p>En <strong>Dojo Shōgi Online (将棋)</strong> (<a href="https://dojoshogi.online">https://dojoshogi.online</a>), la privacidad de nuestros visitantes y jugadores es de suma importancia. Este documento describe los datos procesados y el cumplimiento con los estándares de <strong>Google AdSense</strong>.</p>
       </section>
       <section class="legal-section">
         <h2>2. Datos de juego y almacenamiento local</h2>
@@ -334,7 +334,7 @@ def page_terminos():
       <p class="legal-updated">Last updated: November 2026</p>
       <section class="legal-section">
         <h2>1. Service Nature</h2>
-        <p><strong>Dojo Shōgi Online</strong> (<a href="https://www.dojoshogi.online">https://www.dojoshogi.online</a>) is a free community platform dedicated to learning and playing Shōgi online in real-time.</p>
+        <p><strong>Dojo Shōgi Online</strong> (<a href="https://dojoshogi.online">https://dojoshogi.online</a>) is a free community platform dedicated to learning and playing Shōgi online in real-time.</p>
       </section>
       <section class="legal-section">
         <h2>2. Lobby Conduct &amp; Fair Play</h2>
@@ -358,7 +358,7 @@ def page_terminos():
       <p class="legal-updated">Última actualización: Noviembre de 2026</p>
       <section class="legal-section">
         <h2>1. Naturaleza del servicio</h2>
-        <p><strong>Dojo Shōgi Online</strong> (<a href="https://www.dojoshogi.online">https://www.dojoshogi.online</a>) es una plataforma educativa y recreativa gratuita para aprender y jugar al Shōgi en línea.</p>
+        <p><strong>Dojo Shōgi Online</strong> (<a href="https://dojoshogi.online">https://dojoshogi.online</a>) es una plataforma educativa y recreativa gratuita para aprender y jugar al Shōgi en línea.</p>
       </section>
       <section class="legal-section">
         <h2>2. Conducta en el Lobby y Salas de Juego</h2>
