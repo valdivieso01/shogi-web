@@ -3,7 +3,7 @@
 import os
 import re
 
-SITE_URL = "https://www.dojoshogi.online"
+SITE_URL = "https://dojoshogi.online"
 
 MAX_ROOMS = 200
 ROOM_IDLE_TTL_SECONDS = 1800  # 30 min
