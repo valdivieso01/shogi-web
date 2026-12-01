@@ -160,6 +160,10 @@ def init_db():
                     cur.execute("ALTER TABLE matches ADD COLUMN IF NOT EXISTS story_chapter INTEGER DEFAULT NULL;")
                 except Exception:
                     pass
+                try:
+                    cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS story_chapters_completed TEXT DEFAULT '[]';")
+                except Exception:
+                    pass
             else:
                 cur.execute("""
                 CREATE TABLE IF NOT EXISTS users (
@@ -199,6 +203,10 @@ def init_db():
                 """)
                 try:
                     cur.execute("ALTER TABLE matches ADD COLUMN story_chapter INTEGER DEFAULT NULL;")
+                except Exception:
+                    pass
+                try:
+                    cur.execute("ALTER TABLE users ADD COLUMN story_chapters_completed TEXT DEFAULT '[]';")
                 except Exception:
                     pass
                 cur.execute("""
@@ -256,6 +264,93 @@ def upsert_user(google_id: str, email: str, name: str, picture: str) -> Dict[str
 
 def get_user_by_id(user_id: int) -> Optional[Dict[str, Any]]:
     return _run_query("SELECT * FROM users WHERE id = ?", (user_id,), fetch_one=True)
+
+
+_STORY_BOSS_MATCH_PATTERNS = (
+    (1, "ashigaru"),
+    (2, "hattori"),
+    (2, "hanzo"),
+    (2, "hanzō"),
+    (3, "takeda"),
+    (3, "shingen"),
+    (4, "nobunaga"),
+    (5, "ohashi"),
+    (5, "ōhashi"),
+    (5, "sokei"),
+    (5, "sōkei"),
+)
+
+
+def get_user_story_progress(user_id: int) -> List[int]:
+    """
+    Returns sorted list of Story Mode chapters (1..5) defeated by this user.
+    Combines `users.story_chapters_completed` with historical victories in `matches`
+    so progress is preserved across domains, browsers, and devices.
+    """
+    chapters = set()
+    user_row = _run_query(
+        "SELECT story_chapters_completed FROM users WHERE id = ?",
+        (user_id,),
+        fetch_one=True,
+    )
+    if user_row and user_row.get("story_chapters_completed"):
+        try:
+            raw = json.loads(user_row["story_chapters_completed"])
+            if isinstance(raw, list):
+                for c in raw:
+                    if isinstance(c, int) and 1 <= c <= 5:
+                        chapters.add(c)
+        except Exception:
+            pass
+
+    match_rows = (
+        _run_query(
+            """
+            SELECT story_chapter, gote_name
+            FROM matches
+            WHERE (sente_user_id = ? OR winner_user_id = ?)
+              AND winner_color = 'negro'
+            """,
+            (user_id, user_id),
+            fetch_all=True,
+        )
+        or []
+    )
+    for m in match_rows:
+        sc = m.get("story_chapter")
+        if sc is not None:
+            try:
+                sc_int = int(sc)
+                if 1 <= sc_int <= 5:
+                    chapters.add(sc_int)
+                    continue
+            except (ValueError, TypeError):
+                pass
+        gote_lower = (m.get("gote_name") or "").lower()
+        for ch_num, needle in _STORY_BOSS_MATCH_PATTERNS:
+            if needle in gote_lower:
+                chapters.add(ch_num)
+                break
+
+    return sorted(chapters)
+
+
+def sync_user_story_progress(user_id: int, extra_chapters: List[int]) -> List[int]:
+    """Merges client/new completed chapters with DB history and persists on `users`."""
+    merged = set(get_user_story_progress(user_id))
+    for c in extra_chapters or []:
+        try:
+            c_int = int(c)
+            if 1 <= c_int <= 5:
+                merged.add(c_int)
+        except (ValueError, TypeError):
+            pass
+    ordered = sorted(merged)
+    _run_query(
+        "UPDATE users SET story_chapters_completed = ? WHERE id = ?",
+        (json.dumps(ordered), user_id),
+    )
+    return ordered
 
 
 def calculate_elo(rating_a: int, rating_b: int, score_a: float, k: int = 32) -> Tuple[int, int]:
@@ -343,6 +438,12 @@ def record_match(
         sente_name, gote_name, sente_pic, gote_pic,
         winner_color, winner_id, end_reason, move_count, story_chapter
     ))
+
+    if sente_id and story_chapter and winner_color == "negro":
+        try:
+            sync_user_story_progress(sente_id, [int(story_chapter)])
+        except Exception as e:
+            print(f"[DB Warning] sync_user_story_progress: {e}")
 
     return {
         "recorded": True,

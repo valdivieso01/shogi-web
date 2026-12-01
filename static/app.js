@@ -2329,6 +2329,7 @@
       if (btnAdmin) btnAdmin.hidden = !user.is_admin;
       if (heroProfileCard) heroProfileCard.hidden = true;
       if (lobbyHero) lobbyHero.classList.add("is-authenticated");
+      syncStoryProgressWithAccount(user);
     } else {
       if (btnGoogleLogin) btnGoogleLogin.hidden = false;
       if (userProfileWidget) userProfileWidget.hidden = true;
@@ -2537,17 +2538,26 @@
   const STORY_BOSSES = window.STORY_BOSSES || [];
 
   function loadStoryProgress() {
+    let completed = [];
+    let unlockAll = false;
     try {
       const raw = localStorage.getItem(STORY_STORAGE_KEY);
-      if (!raw) return { completed: [], unlockAll: false };
-      const parsed = JSON.parse(raw);
-      return {
-        completed: Array.isArray(parsed.completed) ? parsed.completed : [],
-        unlockAll: Boolean(parsed.unlockAll),
-      };
-    } catch (_) {
-      return { completed: [], unlockAll: false };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        completed = Array.isArray(parsed.completed) ? parsed.completed.map(Number) : [];
+        unlockAll = Boolean(parsed.unlockAll);
+      }
+    } catch (_) {}
+    if (state.authUser && Array.isArray(state.authUser.story_completed)) {
+      for (const c of state.authUser.story_completed) {
+        const num = Number(c);
+        if (num >= 1 && num <= 5 && !completed.includes(num)) {
+          completed.push(num);
+        }
+      }
     }
+    completed.sort((a, b) => a - b);
+    return { completed, unlockAll };
   }
 
   function saveStoryProgress(prog) {
@@ -2556,12 +2566,57 @@
     } catch (_) {}
   }
 
+  async function pushStoryProgressToServer(chapters) {
+    if (!state.authUser || !state.authToken) return;
+    try {
+      const res = await fetch("/api/auth/story-progress", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${state.authToken}`,
+        },
+        body: JSON.stringify({
+          completed: chapters,
+          auth_token: state.authToken,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.completed) && state.authUser) {
+          state.authUser.story_completed = data.completed;
+        }
+      }
+    } catch (_) {}
+  }
+
+  function syncStoryProgressWithAccount(user) {
+    if (!user) return;
+    const serverChapters = Array.isArray(user.story_completed)
+      ? user.story_completed.map(Number).filter((c) => c >= 1 && c <= 5)
+      : [];
+    const localProg = loadStoryProgress();
+    const merged = Array.from(new Set([...localProg.completed, ...serverChapters])).sort((a, b) => a - b);
+    const hasUnsyncedLocal = merged.some((c) => !serverChapters.includes(c));
+    saveStoryProgress({ completed: merged, unlockAll: localProg.unlockAll });
+    if (state.authUser) {
+      state.authUser.story_completed = merged;
+    }
+    if (hasUnsyncedLocal) {
+      pushStoryProgressToServer(merged);
+    }
+  }
+
   function markStoryChapterCompleted(chapterNum) {
     const prog = loadStoryProgress();
     const c = Number(chapterNum);
     if (!prog.completed.includes(c)) {
       prog.completed.push(c);
+      prog.completed.sort((a, b) => a - b);
       saveStoryProgress(prog);
+    }
+    if (state.authUser) {
+      state.authUser.story_completed = prog.completed;
+      pushStoryProgressToServer(prog.completed);
     }
   }
 

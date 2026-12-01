@@ -64,6 +64,7 @@ def auth_google():
     token = secrets.token_hex(24)
     database.save_session(token, user["id"])
     user["is_admin"] = is_admin_user(user)
+    user["story_completed"] = database.get_user_story_progress(user["id"])
     AUTH_SESSIONS[token] = user
 
     response = jsonify({"ok": True, "token": token, "user": user})
@@ -79,6 +80,7 @@ def auth_me():
         if refreshed:
             user = refreshed
             user["is_admin"] = is_admin_user(user)
+            user["story_completed"] = database.get_user_story_progress(user["id"])
             token = (
                 request.headers.get("Authorization", "").replace("Bearer ", "").strip()
                 or request.cookies.get("shogi_auth_token")
@@ -91,6 +93,20 @@ def auth_me():
         )
         return jsonify({"authenticated": True, "user": user, "token": token})
     return jsonify({"authenticated": False, "user": None})
+
+
+@auth_bp.route("/api/auth/story-progress", methods=["POST"])
+def auth_sync_story_progress():
+    data = request.get_json(silent=True) or {}
+    user = get_authenticated_user(request, data.get("auth_token"))
+    if not user:
+        return jsonify({"ok": False, "error": "No autenticado."}), 401
+    chapters = data.get("completed")
+    if not isinstance(chapters, list):
+        chapters = []
+    merged = database.sync_user_story_progress(user["id"], chapters)
+    user["story_completed"] = merged
+    return jsonify({"ok": True, "completed": merged})
 
 
 @auth_bp.route("/api/auth/logout", methods=["POST"])
